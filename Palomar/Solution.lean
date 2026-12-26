@@ -76,6 +76,9 @@ theorem krupchyk_uhlmann_linf_magnetic_calderon_uniqueness_3d
   MathlibExt.Analysis.Scattering.BoundedMagneticCalderonUniqueness3D.krupchykUhlmannUniqueness3D
     R R' hR hRR' A₁ A₂ q₁ q₂ hA₁ hA₂ hq₁ hq₂ hdata
 
+private lemma pd_eq (j : Fin 3) (φ : R3 → ℂ) (x : R3) :
+    pd j φ x = MathlibExt.Analysis.Scattering.BoundedMagneticCalderonStatement3D.pd j φ x := rfl
+
 theorem smooth_gauge_invariance_exterior_data_3d
     {R R' : ℝ} (hR : 0 < R) (hRR' : R < R')
     {A : Fin 3 → R3 → ℂ} {q ψ : R3 → ℂ}
@@ -114,14 +117,16 @@ theorem smooth_gauge_invariance_exterior_data_3d
       zero := fun x hx => by simp [hG.zero x hx]
       wmeas := fun j =>
         (MathlibExt.Analysis.Scattering.BoundedMagneticCalderonIdentity3D.continuous_pd hψ_cd j).neg.stronglyMeasurable
-      wbound := fun j x => by simpa using (hM x).2 j
+      wbound := fun j x => by rw [norm_neg, pd_eq]; exact (hM x).2 j
       wzero := fun j x hx => by simp [hG.wzero j x hx]
       grad := fun φ hφ k => by
         have h := hψ_h1.2.2 φ hφ k
+        simp_rw [← pd_eq] at h
         have h1 : (∫ x, (-ψ x) * pd k φ x) = -(∫ x, ψ x * pd k φ x) := by
           rw [← integral_neg]; congr 1; funext x; ring
         have h2 : (∫ x, (-pd k ψ x) * φ x) = -(∫ x, pd k ψ x * φ x) := by
           rw [← integral_neg]; congr 1; funext x; ring
+        simp_rw [← pd_eq]
         rw [h1, h2, h] }
   have hA' : ∀ j, IsBddMagPot R (A' j) := fun j => by
     refine ⟨(hA j).1.add (MeasureTheory.memLp_top_of_bound (hG.wmeas j).aestronglyMeasurable M
@@ -141,11 +146,13 @@ theorem smooth_gauge_invariance_exterior_data_3d
     refine ⟨fun x => Complex.exp (-Complex.I * ψ x) * u₁ x, hsol_fwd u₁ hu₁,
       Filter.Eventually.of_forall fun x _ hxc => ?_⟩
     have hx : R < ‖x‖ := not_le.mp (by simpa [mem_closedBall_zero_iff] using hxc)
+    dsimp only
     rw [hG.zero x hx]; simp
   · intro u₁ hu₁
     refine ⟨fun x => Complex.exp (-Complex.I * (-ψ x)) * u₁ x, hsol_bwd u₁ hu₁,
       Filter.Eventually.of_forall fun x _ hxc => ?_⟩
     have hx : R < ‖x‖ := not_le.mp (by simpa [mem_closedBall_zero_iff] using hxc)
+    dsimp only
     rw [hG.zero x hx]; simp
 
 theorem concrete_nontrivial_gauge_pair_witness_3d
@@ -178,28 +185,31 @@ theorem concrete_nontrivial_gauge_pair_witness_3d
     have hR'1 : R' < R' + 1 := by linarith
     let χ : R3 → ℂ := MathlibExt.Analysis.Scattering.BoundedMagneticCalderonIdentity3D.cutoff hR' hR'1
     haveI : IsFiniteMeasure (volume.restrict (ball (0 : R3) R')) :=
-      ⟨by simp [Measure.restrict_apply_univ, Metric.measure_ball_lt_top]⟩
+      isFiniteMeasure_restrict.2 measure_ball_lt_top.ne
     refine ⟨0, ⟨MeasureTheory.memLp_const (1 : ℂ), fun _ => MemLp.zero, fun φ hφ j => ?_⟩,
       fun φ _ => by simp [A₁, q]⟩
     have h1 := (MathlibExt.Analysis.Scattering.BoundedMagneticCalderonGauge3D.isGlobalH1_of_test
       ⟨MathlibExt.Analysis.Scattering.BoundedMagneticCalderonIdentity3D.contDiff_cutoff hR' hR'1,
        MathlibExt.Analysis.Scattering.BoundedMagneticCalderonIdentity3D.hasCompactSupport_cutoff hR' hR'1⟩).2.2
       φ ⟨hφ.1, hφ.2.1⟩ j
+    change (∫ x, χ x * pd j φ x) = -∫ x, pd j χ x * φ x at h1
     have hlhs : (∫ x, (1 : ℂ) * pd j φ x) = ∫ x, χ x * pd j φ x := by
       congr 1; funext x
       by_cases hx : x ∈ tsupport φ
-      · rw [MathlibExt.Analysis.Scattering.BoundedMagneticCalderonIdentity3D.cutoff_eq_one hR' hR'1
+      · dsimp only [χ]
+        rw [MathlibExt.Analysis.Scattering.BoundedMagneticCalderonIdentity3D.cutoff_eq_one hR' hR'1
           (Metric.ball_subset_closedBall (hφ.2.2 hx))]
-      · rw [MathlibExt.Analysis.Scattering.BoundedMagneticCalderonIdentity3D.pd_eq_zero_of_notMem_tsupport hx j]
+      · rw [pd_eq, MathlibExt.Analysis.Scattering.BoundedMagneticCalderonIdentity3D.pd_eq_zero_of_notMem_tsupport hx j]
         ring
     have hrhs : (∫ x, pd j χ x * φ x) = 0 := by
-      have hz : (fun x => pd j χ x * φ x) = 0 := by
-        funext x
+      have hz : ∀ x, pd j χ x * φ x = 0 := fun x => by
         by_cases hx : x ∈ tsupport φ
-        · rw [MathlibExt.Analysis.Scattering.BoundedMagneticCalderonIdentity3D.pd_cutoff_eq_zero hR' hR'1
-            (hφ.2.2 hx), zero_mul]; rfl
-        · rw [image_eq_zero_of_notMem_tsupport hx, mul_zero]; rfl
-      rw [hz, integral_zero]
+        · dsimp only [χ]
+          rw [pd_eq, MathlibExt.Analysis.Scattering.BoundedMagneticCalderonIdentity3D.pd_cutoff_eq_zero hR' hR'1
+            (hφ.2.2 hx), zero_mul]
+        · rw [image_eq_zero_of_notMem_tsupport hx, mul_zero]
+      simp_rw [hz]
+      exact integral_zero _ _
     rw [hlhs, h1, hrhs, neg_zero]
     simp
   let u₂ : R3 → ℂ := fun x => Complex.exp (-Complex.I * ψ x) * 1
@@ -231,7 +241,8 @@ theorem concrete_nontrivial_gauge_pair_witness_3d
       have hx := congrFun heq x
       simp [A₁, A₂] at hx
       exact hx.symm
-    have hconst : ψ (R • EuclideanSpace.single (0 : Fin 3) (1 : ℝ)) = ψ 0 :=
+    let p : R3 := R • (EuclideanSpace.basisFun (Fin 3) ℝ) 0
+    have hconst : ψ p = ψ 0 :=
       (convex_univ (𝕜 := ℝ) (E := R3)).is_const_of_fderivWithin_eq_zero
         (fun x _ => ((MathlibExt.Analysis.Scattering.BoundedMagneticCalderonIdentity3D.contDiff_cutoff
           hR3 hR23).differentiable (by simp) x).differentiableWithinAt)
@@ -240,16 +251,18 @@ theorem concrete_nontrivial_gauge_pair_witness_3d
           ext v
           rw [ContinuousLinearMap.zero_apply,
             MathlibExt.Analysis.Scattering.BoundedMagneticCalderonPoincare3D.fderiv_apply_eq_sum]
-          simp [hpd])
+          simp_rw [← pd_eq, hpd]
+          simp)
         (Set.mem_univ _) (Set.mem_univ _)
     have hψ0 : ψ 0 = 1 :=
       MathlibExt.Analysis.Scattering.BoundedMagneticCalderonIdentity3D.cutoff_eq_one hR3 hR23
         (by simp [Metric.mem_closedBall, hR3.le])
-    have hnorm : ‖R • (EuclideanSpace.single (0 : Fin 3) (1 : ℝ))‖ = R := by
-      rw [norm_smul, Real.norm_of_nonneg hR.le, EuclideanSpace.norm_single, norm_one, mul_one]
-    have hnotmem : R • (EuclideanSpace.single (0 : Fin 3) (1 : ℝ)) ∉ closedBall (0 : R3) (2 * R / 3) := by
+    have hnorm : ‖p‖ = R := by
+      rw [norm_smul, Real.norm_of_nonneg hR.le,
+        (EuclideanSpace.basisFun (Fin 3) ℝ).orthonormal.1 0, mul_one]
+    have hnotmem : p ∉ closedBall (0 : R3) (2 * R / 3) := by
       rw [Metric.mem_closedBall, dist_zero_right, hnorm]; linarith
-    have hψR : ψ (R • EuclideanSpace.single (0 : Fin 3) (1 : ℝ)) = 0 :=
+    have hψR : ψ p = 0 :=
       MathlibExt.Analysis.Scattering.BoundedMagneticCalderonIdentity3D.cutoff_eq_zero hR3 hR23 hnotmem
     rw [hψR, hψ0] at hconst
     exact zero_ne_one hconst
