@@ -1,0 +1,26 @@
+{
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
+  "theorem_names": [
+    "KrupchykUhlmannMagneticCalderon3DChallenge.krupchyk_uhlmann_linf_magnetic_calderon_uniqueness_3d",
+    "KrupchykUhlmannMagneticCalderon3DChallenge.smooth_gauge_invariance_exterior_data_3d",
+    "KrupchykUhlmannMagneticCalderon3DChallenge.concrete_nontrivial_gauge_pair_witness_3d"
+  ],
+  "definition_names": [
+    "KrupchykUhlmannMagneticCalderon3DChallenge.R3",
+    "KrupchykUhlmannMagneticCalderon3DChallenge.pd",
+    "KrupchykUhlmannMagneticCalderon3DChallenge.IsTestIn",
+    "KrupchykUhlmannMagneticCalderon3DChallenge.IsTest",
+    "KrupchykUhlmannMagneticCalderon3DChallenge.IsBddMagPot",
+    "KrupchykUhlmannMagneticCalderon3DChallenge.HasWeakGradIn",
+    "KrupchykUhlmannMagneticCalderon3DChallenge.IsMagSol",
+    "KrupchykUhlmannMagneticCalderon3DChallenge.ExteriorMagDataSubset",
+    "KrupchykUhlmannMagneticCalderon3DChallenge.CurlEqDistr"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

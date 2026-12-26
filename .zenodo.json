@@ -1,0 +1,19 @@
+{
+  "title": "Krupchyk-Uhlmann 3D L^infinity Magnetic Schrodinger Calderon Uniqueness (Lean 4.36.0)",
+  "upload_type": "software",
+  "description": "Standalone Lean 4.36.0 + Mathlib formalization of Krupchyk-Uhlmann (Comm. Math. Phys. 327, 2014) Theorem 1.1 in 3D in exterior Cauchy-data form for complex L^infinity magnetic and electric potentials, together with smooth gauge invariance and a concrete gauge-obstruction witness.",
+  "creators": [
+    {
+      "name": "Niedzielski, Skyler"
+    }
+  ],
+  "license": "apache-2.0",
+  "keywords": [
+    "Lean 4",
+    "Calderon problem",
+    "magnetic Schrodinger operator",
+    "Krupchyk-Uhlmann",
+    "inverse problems",
+    "Carleman estimate"
+  ]
+}

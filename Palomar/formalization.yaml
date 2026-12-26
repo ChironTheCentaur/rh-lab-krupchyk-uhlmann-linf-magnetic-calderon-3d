@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Krupchyk-Uhlmann 3D L^infinity Magnetic Schrodinger Calderon Uniqueness
+  description: 'Standalone Lean 4 (v4.36.0) + Mathlib formalization of Krupchyk-Uhlmann (Comm. Math. Phys. 327, 2014, Theorem 1.1) in dimension 3 in exterior Cauchy-data form: for bounded measurable complex magnetic potentials A_1, A_2 in L^infinity(R^3; C^3) and electric potentials q_1, q_2 in L^infinity(R^3; C) supported a.e. in closedBall 0 R, one-way exterior Cauchy-data inclusion on the shell ball 0 R'' \ closedBall 0 R implies curl A_1 = curl A_2 in the sense of distributions and q_1 = q_2 a.e., with no smallness, no regularity beyond L^infinity, and no Dirichlet-eigenvalue hypothesis; together with exact smooth gauge invariance and a concrete non-vacuous gauge-obstruction witness.'
+  authors:
+  - Skyler Niedzielski
+  license: Apache-2.0
+  responsible_maintainers:
+  - Skyler Niedzielski
+classification:
+  arxiv:
+  - math.AP
+  msc2020:
+  - 35R30
+  - 35J10
+  - 35P25
+sources:
+- title: Uniqueness in an Inverse Boundary Problem for a Magnetic Schrodinger Operator with a Bounded Magnetic Potential
+  authors:
+  - Katsiaryna Krupchyk
+  - Gunther Uhlmann
+  type: paper
+  location: Communications in Mathematical Physics 327 (2014), no. 3, 993-1009; doi:10.1007/s00220-014-1942-z; arXiv:1206.4727
+  relationship: formalizes
+  author_endorsement: n/a
+  note: Formalizes Theorem 1.1 in dimension n = 3 in exterior Cauchy-data form (using the Caro-Rogers / Krupchyk-Uhlmann two-derivative-gain Carleman estimate, mollified Cauchy-transform phases, fixed-direction CGOs, distributional Poincare lemma, and L^infinity gauge transformation).
+completeness:
+  scope: complete
+  note: All 3 comparator theorems in Palomar/Solution.lean compile with zero sorry, zero native_decide, and strictly standard Lean axioms (propext, Classical.choice, Quot.sound).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - Claude Opus
+    - Gemini
+    framework: Antigravity agentic Lean 4 workflow
+    tool_setup: Human-directed AI proof-engineering workflow using Lean 4.36.0 and Mathlib v4.36.0.
+    cost:
+      wall_time: not tracked
+      spend_usd: subscription-based
+      hardware: cloud Linux VM
+    prompting_notes: Formalized the full 27-module dependency chain from Caro-Rogers Carleman estimates through Krupchyk-Uhlmann conjugated weak forms, mollified Cauchy-transform phases, fixed-direction CGOs, distributional curl recovery, bounded distributional Poincare lemma, L^infinity gauge invariance, and electric potential recovery.
+  spend_usd: subscription-based
+  notes: Directed and maintained by Skyler Niedzielski using AI coding agents.
+fidelity:
+  divergences: 'None between Palomar.Challenge and Palomar.Solution. Scope notes: formalizes Krupchyk-Uhlmann (CMP 2014) Theorem 1.1 in dimension 3 in exterior Cauchy-data form (one-way inclusion of H^1 weak solutions on ball 0 R'' matching a.e. on the shell ball 0 R'' \ closedBall 0 R for complex L^infinity potentials supported a.e. in closedBall 0 R); the standard reduction from Cauchy data on an arbitrary bounded open set Omega with closedBall 0 R subseteq Omega subseteq ball 0 R'' to this exterior form is not formalized.'
+review:
+  status: self-assessed
+  reviewers:
+  - Skyler Niedzielski
+  notes: Verified from scratch under Lean 4.36.0 / Mathlib v4.36.0 with zero sorry and strictly standard axioms.
+alignment:
+  namespace: KrupchykUhlmannMagneticCalderon3DChallenge
+  statements:
+  - source: Krupchyk-Uhlmann (CMP 2014) Theorem 1.1 in dimension 3 (exterior Cauchy-data form)
+    lean: KrupchykUhlmannMagneticCalderon3DChallenge.krupchyk_uhlmann_linf_magnetic_calderon_uniqueness_3d
+    module: Palomar.Solution
+    status: proved
+    note: Direct proof from BoundedMagneticCalderonUniqueness3D.krupchykUhlmannUniqueness3D.
+  - source: Exact smooth gauge invariance of weak H^1 solutions and exterior Cauchy data
+    lean: KrupchykUhlmannMagneticCalderon3DChallenge.smooth_gauge_invariance_exterior_data_3d
+    module: Palomar.Solution
+    status: proved
+    note: Proved via BoundedMagneticCalderonGauge3D.isMagSol_gauge in both directions for smooth compactly supported gauge potentials.
+  - source: Concrete non-vacuous witness of distinct gauge-equivalent potentials and nontrivial weak solution
+    lean: KrupchykUhlmannMagneticCalderon3DChallenge.concrete_nontrivial_gauge_pair_witness_3d
+    module: Palomar.Solution
+    status: proved
+    note: Exhibits A_1 = 0, A_2 = grad psi (smooth radial cutoff), q = 0, and u_2 = exp(-i psi) certifying sharpness of curl-only recovery and non-vacuity of IsMagSol and ExteriorMagDataSubset.
+acknowledgements: Built on Lean 4 (v4.36.0) and Mathlib (v4.36.0); includes upstream Apache-2.0 Caro-Rogers Carleman modules from facebookresearch/atlas-lean (see NOTICE and LICENSE.atlas).
+related_formalizations: []
