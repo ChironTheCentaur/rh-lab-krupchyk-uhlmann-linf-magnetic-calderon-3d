@@ -101,14 +101,16 @@ a.e. in `closedBall 0 R` and a weak solution `u₂` for `(A₂, q)` such that:
 (1) `A₁, A₂, q` satisfy `IsBddMagPot R`;
 (2) `(A₁, q)` and `(A₂, q)` have identical exterior Cauchy data in both directions;
 (3) `A₁` and `A₂` do NOT agree a.e. (proving curl-only recovery is sharp); and
-(4) `u₂` is a non-zero weak solution (`¬ (u₂ =ᵐ[volume] 0)`) of `L_{A₂,q} u₂ = 0` on `ball 0 R'`. -/
+(4) `u₂` is a weak solution of `L_{A₂,q} u₂ = 0` on `ball 0 R'` that is non-zero on that ball:
+`¬ (u₂ =ᵐ[volume.restrict (ball (0 : R3) R')] 0)`, i.e. `u₂` is not almost everywhere zero
+on `ball 0 R'` (the domain where the equation holds), not merely non-zero somewhere on `ℝ³`. -/
 theorem concrete_nontrivial_gauge_pair_witness_3d
     {R R' : ℝ} (hR : 0 < R) (hRR' : R < R') :
     ∃ (A₁ A₂ : Fin 3 → R3 → ℂ) (q u₂ : R3 → ℂ),
       (∀ j, IsBddMagPot R (A₁ j)) ∧ (∀ j, IsBddMagPot R (A₂ j)) ∧ IsBddMagPot R q ∧
       ExteriorMagDataSubset R R' A₁ q A₂ q ∧ ExteriorMagDataSubset R R' A₂ q A₁ q ∧
       ¬ (∀ j, A₁ j =ᵐ[volume] A₂ j) ∧
-      IsMagSol R' A₂ q u₂ ∧ ¬ (u₂ =ᵐ[volume] 0) := by
+      IsMagSol R' A₂ q u₂ ∧ ¬ (u₂ =ᵐ[volume.restrict (ball (0 : R3) R')] 0) := by
   sorry
 
 end KrupchykUhlmannMagneticCalderon3DChallenge

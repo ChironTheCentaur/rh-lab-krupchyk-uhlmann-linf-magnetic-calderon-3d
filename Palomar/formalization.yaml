@@ -70,6 +70,9 @@ alignment:
     lean: KrupchykUhlmannMagneticCalderon3DChallenge.concrete_nontrivial_gauge_pair_witness_3d
     module: Palomar.Solution
     status: proved
-    note: Exhibits A_1 = 0, A_2 = grad psi (smooth radial cutoff), q = 0, and u_2 = exp(-i psi) certifying sharpness of curl-only recovery and non-vacuity of IsMagSol and ExteriorMagDataSubset.
+    note: Exhibits A_1 = 0, A_2 = grad psi (smooth radial cutoff), q = 0, and u_2 = exp(-i psi), a weak solution on ball 0 R' that is not a.e. zero with respect to volume restricted to ball 0 R', certifying sharpness of curl-only recovery and non-vacuity of IsMagSol and ExteriorMagDataSubset.
 acknowledgements: Built on Lean 4 (v4.36.0) and Mathlib (v4.36.0); includes upstream Apache-2.0 Caro-Rogers Carleman modules from facebookresearch/atlas-lean (see NOTICE and LICENSE.atlas).
-related_formalizations: []
+related_formalizations:
+  - id: "https://github.com/facebookresearch/atlas-lean"
+    relationship: "builds-on"
+    note: "Reuses and adapts the Caro-Rogers Carleman-estimate modules from Atlas Lean (Apache-2.0; see NOTICE and LICENSE.atlas): MathlibExt/Analysis/Scattering/CaroRogersCarlemanY1Schwartz3D, CaroRogersCutoffCommutator3D, CaroRogersFourierMultiplier3D, CaroRogersLemma23_3D, CaroRogersLinearWeight3D, CaroRogersMultiplierCommutator3D, CaroRogersNormalForm3D, CaroRogersPhiCommutator3D, CaroRogersProp24R3 (atlas-lean PR #1031), CaroRogersProp24R3Contract, CaroRogersQFormBound3D, CaroRogersTheorem2_3D; the Young-inequality/mollifier helpers in BoundedMagneticCalderonIdentity3D are copied from atlas-lean #1071 and #1159."

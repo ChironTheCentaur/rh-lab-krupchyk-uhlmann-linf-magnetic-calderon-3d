@@ -161,7 +161,7 @@ theorem concrete_nontrivial_gauge_pair_witness_3d
       (∀ j, IsBddMagPot R (A₁ j)) ∧ (∀ j, IsBddMagPot R (A₂ j)) ∧ IsBddMagPot R q ∧
       ExteriorMagDataSubset R R' A₁ q A₂ q ∧ ExteriorMagDataSubset R R' A₂ q A₁ q ∧
       ¬ (∀ j, A₁ j =ᵐ[volume] A₂ j) ∧
-      IsMagSol R' A₂ q u₂ ∧ ¬ (u₂ =ᵐ[volume] 0) := by
+      IsMagSol R' A₂ q u₂ ∧ ¬ (u₂ =ᵐ[volume.restrict (ball (0 : R3) R')] 0) := by
   have hR3 : (0 : ℝ) < R / 3 := by linarith
   have hR23 : R / 3 < 2 * R / 3 := by linarith
   let ψ : R3 → ℂ := MathlibExt.Analysis.Scattering.BoundedMagneticCalderonIdentity3D.cutoff hR3 hR23
@@ -214,21 +214,24 @@ theorem concrete_nontrivial_gauge_pair_witness_3d
     simp
   let u₂ : R3 → ℂ := fun x => Complex.exp (-Complex.I * ψ x) * 1
   have hu₂ : IsMagSol R' A₂ q u₂ := hmap (fun _ => 1) hu₁
-  have hu2_ne : ¬ (u₂ =ᵐ[volume] 0) := by
+  have hu2_ne : ¬ (u₂ =ᵐ[volume.restrict (ball (0 : R3) R')] 0) := by
     intro h0
-    have hfalse : ∀ᵐ x ∂(volume : Measure R3), False := by
+    have hfalse : ∀ᵐ x ∂(volume.restrict (ball (0 : R3) R')), False := by
       filter_upwards [h0] with x hx
       have hne : u₂ x ≠ 0 := by simp [u₂, Complex.exp_ne_zero]
       exact hne hx
-    have hvol : (volume : Measure R3) Set.univ = 0 := by
-      have := MeasureTheory.ae_iff.mp hfalse
-      simpa using this
-    have hpos : (0 : ENNReal) < (volume : Measure R3) (ball (0 : R3) 1) :=
-      Metric.measure_ball_pos volume 0 zero_lt_one
-    have hle : (volume : Measure R3) (ball (0 : R3) 1) ≤ (volume : Measure R3) Set.univ :=
-      measure_mono (Set.subset_univ _)
-    rw [hvol] at hle
-    exact not_lt_of_ge hle hpos
+    have hvol : (volume : Measure R3) (ball (0 : R3) R') = 0 := by
+      first
+        | exact Measure.restrict_eq_zero.mp
+            (ae_eq_bot.mp (Filter.eventually_false_iff_eq_bot.mp hfalse))
+        | (have hz := MeasureTheory.ae_iff.mp hfalse
+           rw [Measure.restrict_apply' measurableSet_ball] at hz
+           simpa using hz)
+        | (have hz := MeasureTheory.ae_iff.mp hfalse
+           simpa using hz)
+    have hpos : (0 : ENNReal) < (volume : Measure R3) (ball (0 : R3) R') :=
+      Metric.measure_ball_pos volume 0 (hR.trans hRR')
+    exact hpos.ne' hvol
   have hA_ne : ¬ (∀ j, A₁ j =ᵐ[volume] A₂ j) := by
     intro h
     have hpd : ∀ j x, pd j ψ x = 0 := fun j x => by
